@@ -1,0 +1,1061 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Registro de Venta — Call Center</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #f0f4ff;
+    --white: #ffffff;
+    --primary: #2d6be4;
+    --primary-light: #e8efff;
+    --primary-dark: #1a4fba;
+    --success: #16a34a;
+    --success-light: #dcfce7;
+    --error: #dc2626;
+    --error-light: #fee2e2;
+    --text: #1e2a3a;
+    --muted: #6b7a99;
+    --border: #d1d9f0;
+    --shadow: 0 4px 24px rgba(45,107,228,0.10);
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: 'Nunito', sans-serif;
+    background: var(--bg);
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 32px 16px 60px;
+  }
+
+  /* ── HEADER ── */
+  .header {
+    width: 100%;
+    max-width: 640px;
+    margin-bottom: 28px;
+    text-align: center;
+  }
+
+  .header h1 {
+    font-size: 26px;
+    font-weight: 800;
+    color: var(--text);
+    letter-spacing: -0.5px;
+  }
+
+  .header p {
+    color: var(--muted);
+    font-size: 15px;
+    margin-top: 4px;
+  }
+
+  /* ── PROGRESS ── */
+  .progress-bar {
+    width: 100%;
+    max-width: 640px;
+    margin-bottom: 24px;
+  }
+
+  .steps-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 10px;
+  }
+
+  .step-dot {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    flex: 1;
+    position: relative;
+  }
+
+  .step-dot::after {
+    content: '';
+    position: absolute;
+    top: 16px;
+    left: 60%;
+    width: 80%;
+    height: 2px;
+    background: var(--border);
+    z-index: 0;
+    transition: background 0.3s;
+  }
+
+  .step-dot:last-child::after { display: none; }
+  .step-dot.done::after { background: var(--primary); }
+
+  .dot-circle {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    background: var(--white);
+    border: 2px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 800;
+    font-size: 13px;
+    color: var(--muted);
+    z-index: 1;
+    transition: all 0.3s;
+    position: relative;
+  }
+
+  .step-dot.active .dot-circle {
+    background: var(--primary);
+    border-color: var(--primary);
+    color: white;
+    box-shadow: 0 0 0 4px rgba(45,107,228,0.2);
+  }
+
+  .step-dot.done .dot-circle {
+    background: var(--primary);
+    border-color: var(--primary);
+    color: white;
+  }
+
+  .dot-label {
+    font-size: 11px;
+    font-weight: 700;
+    color: var(--muted);
+    text-align: center;
+    transition: color 0.3s;
+    white-space: nowrap;
+  }
+
+  .step-dot.active .dot-label { color: var(--primary); }
+  .step-dot.done .dot-label { color: var(--primary); }
+
+  /* ── CARD ── */
+  .card {
+    background: var(--white);
+    border-radius: 20px;
+    box-shadow: var(--shadow);
+    width: 100%;
+    max-width: 640px;
+    padding: 36px 40px;
+    animation: slideIn 0.3s ease;
+  }
+
+  @keyframes slideIn {
+    from { opacity: 0; transform: translateY(12px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+
+  .section-title {
+    font-size: 19px;
+    font-weight: 800;
+    color: var(--text);
+    margin-bottom: 6px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+
+  .section-icon {
+    width: 36px;
+    height: 36px;
+    border-radius: 10px;
+    background: var(--primary-light);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 18px;
+  }
+
+  .section-subtitle {
+    color: var(--muted);
+    font-size: 14px;
+    margin-bottom: 28px;
+    margin-left: 46px;
+  }
+
+  /* ── FIELDS ── */
+  .field-group {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+    margin-bottom: 16px;
+  }
+
+  .field-group.full { grid-template-columns: 1fr; }
+  .field-group.three { grid-template-columns: 1fr 1fr 1fr; }
+
+  .field {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .field.span2 { grid-column: span 2; }
+
+  label {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--text);
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
+
+  label .req {
+    color: var(--error);
+    font-size: 15px;
+    line-height: 1;
+  }
+
+  label .opt {
+    color: var(--muted);
+    font-size: 11px;
+    font-weight: 600;
+    background: #f1f5f9;
+    padding: 1px 6px;
+    border-radius: 4px;
+    margin-left: 4px;
+  }
+
+  input, select {
+    padding: 11px 14px;
+    border: 2px solid var(--border);
+    border-radius: 10px;
+    font-family: 'Nunito', sans-serif;
+    font-size: 15px;
+    color: var(--text);
+    background: white;
+    transition: border-color 0.2s, box-shadow 0.2s;
+    outline: none;
+    width: 100%;
+  }
+
+  input:focus, select:focus {
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px rgba(45,107,228,0.12);
+  }
+
+  input.invalid { border-color: var(--error); background: #fff8f8; }
+  input.valid   { border-color: #22c55e; }
+
+  .field-hint {
+    font-size: 11px;
+    color: var(--muted);
+    margin-top: -2px;
+  }
+
+  .field-error {
+    font-size: 11px;
+    color: var(--error);
+    font-weight: 700;
+    display: none;
+  }
+
+  /* ── SEGURO SELECTOR ── */
+  .seguro-options {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+    margin-bottom: 24px;
+  }
+
+  .seguro-btn {
+    border: 2px solid var(--border);
+    border-radius: 14px;
+    padding: 18px 12px;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.2s;
+    background: white;
+  }
+
+  .seguro-btn:hover {
+    border-color: var(--primary);
+    background: var(--primary-light);
+    transform: translateY(-2px);
+  }
+
+  .seguro-btn.selected {
+    border-color: var(--primary);
+    background: var(--primary-light);
+    box-shadow: 0 0 0 3px rgba(45,107,228,0.15);
+  }
+
+  .seguro-btn .seg-icon { font-size: 32px; margin-bottom: 8px; }
+
+  .seguro-btn .seg-label {
+    font-size: 14px;
+    font-weight: 800;
+    color: var(--text);
+  }
+
+  .seguro-btn.selected .seg-label { color: var(--primary); }
+
+  /* ── VALIDADOR ── */
+  .validador-options {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+
+  .val-btn {
+    border: 2px solid var(--border);
+    border-radius: 14px;
+    padding: 20px;
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    cursor: pointer;
+    transition: all 0.2s;
+    background: white;
+  }
+
+  .val-btn:hover { transform: translateY(-1px); }
+
+  .val-btn.yes { border-color: var(--border); }
+  .val-btn.no  { border-color: var(--border); }
+
+  .val-btn.selected.yes {
+    border-color: var(--success);
+    background: var(--success-light);
+  }
+
+  .val-btn.selected.no {
+    border-color: var(--error);
+    background: var(--error-light);
+  }
+
+  .val-icon {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 20px;
+    flex-shrink: 0;
+  }
+
+  .val-btn.yes .val-icon { background: #dcfce7; }
+  .val-btn.no  .val-icon { background: #fee2e2; }
+
+  .val-text strong {
+    display: block;
+    font-size: 15px;
+    font-weight: 800;
+    color: var(--text);
+  }
+
+  .val-text span {
+    font-size: 12px;
+    color: var(--muted);
+  }
+
+  /* ── ALERT ── */
+  .alert {
+    background: #fff7ed;
+    border: 2px solid #fed7aa;
+    border-radius: 12px;
+    padding: 14px 16px;
+    font-size: 13px;
+    color: #92400e;
+    font-weight: 600;
+    margin-top: 16px;
+    display: flex;
+    gap: 8px;
+    align-items: flex-start;
+  }
+
+  .alert.hidden { display: none; }
+
+  /* ── BUTTONS ── */
+  .btn-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 32px;
+    gap: 12px;
+  }
+
+  .btn {
+    padding: 13px 28px;
+    border-radius: 12px;
+    font-family: 'Nunito', sans-serif;
+    font-size: 15px;
+    font-weight: 800;
+    cursor: pointer;
+    border: none;
+    transition: all 0.2s;
+  }
+
+  .btn-back {
+    background: transparent;
+    border: 2px solid var(--border);
+    color: var(--muted);
+  }
+
+  .btn-back:hover { border-color: var(--primary); color: var(--primary); }
+
+  .btn-next {
+    background: var(--primary);
+    color: white;
+    box-shadow: 0 4px 12px rgba(45,107,228,0.3);
+    margin-left: auto;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .btn-next:hover {
+    background: var(--primary-dark);
+    transform: translateY(-1px);
+    box-shadow: 0 6px 16px rgba(45,107,228,0.35);
+  }
+
+  .btn-submit {
+    background: var(--success);
+    color: white;
+    box-shadow: 0 4px 12px rgba(22,163,74,0.3);
+    margin-left: auto;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .btn-submit:hover {
+    background: #15803d;
+    transform: translateY(-1px);
+  }
+
+  /* ── SUCCESS ── */
+  .success-screen {
+    text-align: center;
+    padding: 20px 0;
+  }
+
+  .success-check {
+    width: 80px;
+    height: 80px;
+    background: var(--success-light);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 40px;
+    margin: 0 auto 20px;
+    animation: pop 0.4s ease;
+  }
+
+  @keyframes pop {
+    0%   { transform: scale(0); }
+    70%  { transform: scale(1.1); }
+    100% { transform: scale(1); }
+  }
+
+  .success-screen h2 {
+    font-size: 24px;
+    font-weight: 800;
+    color: var(--text);
+    margin-bottom: 8px;
+  }
+
+  .success-screen p {
+    color: var(--muted);
+    font-size: 15px;
+    margin-bottom: 28px;
+  }
+
+  .summary-box {
+    background: var(--bg);
+    border-radius: 14px;
+    padding: 20px;
+    text-align: left;
+    margin-bottom: 24px;
+  }
+
+  .summary-row {
+    display: flex;
+    justify-content: space-between;
+    padding: 8px 0;
+    border-bottom: 1px solid var(--border);
+    font-size: 14px;
+  }
+
+  .summary-row:last-child { border-bottom: none; }
+  .summary-row .s-label { color: var(--muted); font-weight: 600; }
+  .summary-row .s-value { font-weight: 700; color: var(--text); }
+
+  .btn-new {
+    background: var(--primary);
+    color: white;
+    width: 100%;
+    justify-content: center;
+    box-shadow: 0 4px 12px rgba(45,107,228,0.3);
+  }
+
+  /* ── TARJETA VISUAL ── */
+  .card-visual {
+    background: linear-gradient(135deg, #1e3a8a, #2d6be4);
+    border-radius: 14px;
+    padding: 20px 22px;
+    color: white;
+    margin-bottom: 20px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .card-visual::before {
+    content: '';
+    position: absolute;
+    top: -20px; right: -20px;
+    width: 120px; height: 120px;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.07);
+  }
+
+  .card-visual .cv-label {
+    font-size: 11px;
+    font-weight: 700;
+    opacity: 0.7;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    margin-bottom: 8px;
+  }
+
+  .card-visual .cv-number {
+    font-size: 20px;
+    font-weight: 800;
+    letter-spacing: 3px;
+    margin-bottom: 12px;
+  }
+
+  .card-visual .cv-bottom {
+    display: flex;
+    justify-content: space-between;
+    font-size: 12px;
+    opacity: 0.85;
+  }
+
+  /* ── HIDDEN ── */
+  .step { display: none; }
+  .step.active { display: block; }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <h1>📋 Registro de Venta</h1>
+  <p>Completá los datos del cliente paso a paso</p>
+</div>
+
+<!-- PROGRESS -->
+<div class="progress-bar">
+  <div class="steps-row">
+    <div class="step-dot active" id="dot-1">
+      <div class="dot-circle">1</div>
+      <div class="dot-label">Seguro</div>
+    </div>
+    <div class="step-dot" id="dot-2">
+      <div class="dot-circle">2</div>
+      <div class="dot-label">Datos</div>
+    </div>
+    <div class="step-dot" id="dot-3">
+      <div class="dot-circle">3</div>
+      <div class="dot-label">Contacto</div>
+    </div>
+    <div class="step-dot" id="dot-4">
+      <div class="dot-circle">4</div>
+      <div class="dot-label">Tarjeta</div>
+    </div>
+    <div class="step-dot" id="dot-5">
+      <div class="dot-circle">✓</div>
+      <div class="dot-label">Confirmar</div>
+    </div>
+  </div>
+</div>
+
+<div class="card">
+
+  <!-- PASO 1: TIPO DE SEGURO -->
+  <div class="step active" id="step-1">
+    <div class="section-title">
+      <div class="section-icon">🛡️</div>
+      ¿Qué seguro se vendió?
+    </div>
+    <div class="section-subtitle">Seleccioná el tipo de cobertura contratada</div>
+
+    <div class="seguro-options">
+      <div class="seguro-btn" onclick="selectSeguro('Hogar')" id="seg-Hogar">
+        <div class="seg-icon">🏠</div>
+        <div class="seg-label">Hogar</div>
+      </div>
+      <div class="seguro-btn" onclick="selectSeguro('Salud')" id="seg-Salud">
+        <div class="seg-icon">❤️</div>
+        <div class="seg-label">Salud</div>
+      </div>
+      <div class="seguro-btn" onclick="selectSeguro('Ambas')" id="seg-Ambas">
+        <div class="seg-icon">⭐</div>
+        <div class="seg-label">Ambas</div>
+      </div>
+    </div>
+
+    <div class="alert hidden" id="alert-seguro">⚠️ Por favor seleccioná el tipo de seguro antes de continuar.</div>
+
+    <div class="btn-row">
+      <div></div>
+      <button class="btn btn-next" onclick="goNext(1)">Siguiente →</button>
+    </div>
+  </div>
+
+  <!-- PASO 2: DATOS PERSONALES -->
+  <div class="step" id="step-2">
+    <div class="section-title">
+      <div class="section-icon">👤</div>
+      Datos personales
+    </div>
+    <div class="section-subtitle">Ingresá los datos del cliente tal como figuran en su documento</div>
+
+    <div class="field-group">
+      <div class="field">
+        <label>Nombre <span class="req">*</span></label>
+        <input type="text" id="nombre" placeholder="Ej: María" oninput="liveValidate(this,'text')">
+        <span class="field-error" id="err-nombre">Ingresá el nombre</span>
+      </div>
+      <div class="field">
+        <label>Apellido <span class="req">*</span></label>
+        <input type="text" id="apellido" placeholder="Ej: González" oninput="liveValidate(this,'text')">
+        <span class="field-error" id="err-apellido">Ingresá el apellido</span>
+      </div>
+    </div>
+
+    <div class="field-group">
+      <div class="field">
+        <label>DNI <span class="req">*</span></label>
+        <input type="text" id="dni" placeholder="Ej: 30456789" maxlength="8" oninput="liveValidate(this,'dni')">
+        <span class="field-hint">Solo números, sin puntos</span>
+        <span class="field-error" id="err-dni">DNI inválido (7 u 8 dígitos)</span>
+      </div>
+      <div class="field">
+        <label>CUIL <span class="req">*</span></label>
+        <input type="text" id="cuil" placeholder="Ej: 20-30456789-4" maxlength="13" oninput="formatCUIL(this)">
+        <span class="field-hint">Se formatea automáticamente</span>
+        <span class="field-error" id="err-cuil">CUIL inválido</span>
+      </div>
+    </div>
+
+    <div class="field-group">
+      <div class="field">
+        <label>Fecha de nacimiento <span class="req">*</span></label>
+        <input type="date" id="nacimiento" oninput="liveValidate(this,'date')">
+        <span class="field-error" id="err-nacimiento">Ingresá la fecha de nacimiento</span>
+      </div>
+    </div>
+
+    <div class="btn-row">
+      <button class="btn btn-back" onclick="goBack(2)">← Volver</button>
+      <button class="btn btn-next" onclick="goNext(2)">Siguiente →</button>
+    </div>
+  </div>
+
+  <!-- PASO 3: CONTACTO Y DOMICILIO -->
+  <div class="step" id="step-3">
+    <div class="section-title">
+      <div class="section-icon">📍</div>
+      Domicilio y contacto
+    </div>
+    <div class="section-subtitle">Dirección y teléfonos del cliente</div>
+
+    <div class="field-group full">
+      <div class="field">
+        <label>Domicilio <span class="req">*</span></label>
+        <input type="text" id="domicilio" placeholder="Ej: Av. Corrientes 1234, Piso 3 Dto B" oninput="liveValidate(this,'text')">
+        <span class="field-error" id="err-domicilio">Ingresá el domicilio</span>
+      </div>
+    </div>
+
+    <div class="field-group three">
+      <div class="field">
+        <label>Localidad <span class="req">*</span></label>
+        <input type="text" id="localidad" placeholder="Ej: Rosario" oninput="liveValidate(this,'text')">
+        <span class="field-error" id="err-localidad">Ingresá la localidad</span>
+      </div>
+      <div class="field">
+        <label>Provincia <span class="req">*</span></label>
+        <select id="provincia" onchange="liveValidate(this,'select')">
+          <option value="">Seleccionar...</option>
+          <option>Buenos Aires</option>
+          <option>CABA</option>
+          <option>Catamarca</option>
+          <option>Chaco</option>
+          <option>Chubut</option>
+          <option>Córdoba</option>
+          <option>Corrientes</option>
+          <option>Entre Ríos</option>
+          <option>Formosa</option>
+          <option>Jujuy</option>
+          <option>La Pampa</option>
+          <option>La Rioja</option>
+          <option>Mendoza</option>
+          <option>Misiones</option>
+          <option>Neuquén</option>
+          <option>Río Negro</option>
+          <option>Salta</option>
+          <option>San Juan</option>
+          <option>San Luis</option>
+          <option>Santa Cruz</option>
+          <option>Santa Fe</option>
+          <option>Santiago del Estero</option>
+          <option>Tierra del Fuego</option>
+          <option>Tucumán</option>
+        </select>
+        <span class="field-error" id="err-provincia">Seleccioná la provincia</span>
+      </div>
+      <div class="field">
+        <label>Código Postal <span class="req">*</span></label>
+        <input type="text" id="cp" placeholder="Ej: 2000" maxlength="8" oninput="liveValidate(this,'text')">
+        <span class="field-error" id="err-cp">Ingresá el CP</span>
+      </div>
+    </div>
+
+    <div class="field-group full">
+      <div class="field">
+        <label>Email <span class="req">*</span></label>
+        <input type="email" id="email" placeholder="Ej: maria@gmail.com" oninput="liveValidate(this,'email')">
+        <span class="field-error" id="err-email">Email inválido</span>
+      </div>
+    </div>
+
+    <div class="field-group">
+      <div class="field">
+        <label>Teléfono 1 <span class="req">*</span></label>
+        <input type="tel" id="tel1" placeholder="Ej: 1154321234" oninput="liveValidate(this,'tel')">
+        <span class="field-error" id="err-tel1">Ingresá un teléfono válido</span>
+      </div>
+      <div class="field">
+        <label>Teléfono 2 <span class="opt">opcional</span></label>
+        <input type="tel" id="tel2" placeholder="Ej: 3414567890">
+      </div>
+    </div>
+
+    <div class="btn-row">
+      <button class="btn btn-back" onclick="goBack(3)">← Volver</button>
+      <button class="btn btn-next" onclick="goNext(3)">Siguiente →</button>
+    </div>
+  </div>
+
+  <!-- PASO 4: TARJETA Y VALIDADOR -->
+  <div class="step" id="step-4">
+    <div class="section-title">
+      <div class="section-icon">💳</div>
+      Tarjeta de crédito
+    </div>
+    <div class="section-subtitle">Datos de la tarjeta para el débito automático</div>
+
+    <div class="card-visual">
+      <div class="cv-label">Número de tarjeta</div>
+      <div class="cv-number" id="card-preview">•••• •••• •••• ••••</div>
+      <div class="cv-bottom">
+        <span id="card-holder-preview">TITULAR</span>
+        <span id="card-exp-preview">MM/AA</span>
+      </div>
+    </div>
+
+    <div class="field-group full">
+      <div class="field">
+        <label>Número de tarjeta <span class="req">*</span></label>
+        <input type="text" id="tarjeta" placeholder="Ej: 4111 1111 1111 1111" maxlength="19" oninput="formatCard(this)">
+        <span class="field-error" id="err-tarjeta">Número de tarjeta inválido</span>
+      </div>
+    </div>
+
+    <div class="field-group">
+      <div class="field">
+        <label>Vencimiento <span class="req">*</span></label>
+        <input type="text" id="vencimiento" placeholder="MM/AA" maxlength="5" oninput="formatExp(this)">
+        <span class="field-error" id="err-vencimiento">Fecha inválida (MM/AA)</span>
+      </div>
+    </div>
+
+    <div style="margin-top: 24px; margin-bottom: 10px;">
+      <label style="margin-bottom: 12px; display:block;">¿Chequeado con validador? <span class="req">*</span></label>
+      <div class="validador-options">
+        <div class="val-btn yes" onclick="selectValidador(true)" id="val-si">
+          <div class="val-icon">✅</div>
+          <div class="val-text">
+            <strong>Sí, chequeado</strong>
+            <span>La tarjeta fue validada</span>
+          </div>
+        </div>
+        <div class="val-btn no" onclick="selectValidador(false)" id="val-no">
+          <div class="val-icon">❌</div>
+          <div class="val-text">
+            <strong>No chequeado</strong>
+            <span>Pendiente de validación</span>
+          </div>
+        </div>
+      </div>
+      <div class="alert hidden" id="alert-validador">⚠️ Indicá si la tarjeta fue chequeada con el validador.</div>
+    </div>
+
+    <div class="btn-row">
+      <button class="btn btn-back" onclick="goBack(4)">← Volver</button>
+      <button class="btn btn-next" onclick="goNext(4)">Siguiente →</button>
+    </div>
+  </div>
+
+  <!-- PASO 5: CONFIRMACIÓN -->
+  <div class="step" id="step-5">
+    <div class="success-screen">
+      <div class="success-check">🎉</div>
+      <h2>¡Todo listo para guardar!</h2>
+      <p>Revisá los datos antes de confirmar</p>
+    </div>
+
+    <div class="summary-box" id="summary-content"></div>
+
+    <div class="btn-row">
+      <button class="btn btn-back" onclick="goBack(5)">← Corregir</button>
+      <button class="btn btn-submit" onclick="submitForm()">✔ Confirmar venta</button>
+    </div>
+  </div>
+
+  <!-- PASO FINAL: ENVIADO -->
+  <div class="step" id="step-done">
+    <div class="success-screen">
+      <div class="success-check">✅</div>
+      <h2>¡Venta registrada!</h2>
+      <p>Los datos fueron guardados correctamente en el sistema.</p>
+      <button class="btn btn-next btn-new" onclick="resetForm()">+ Registrar nueva venta</button>
+    </div>
+  </div>
+
+</div>
+
+<script>
+// ── STATE ──
+let currentStep = 1;
+let data = {
+  seguro: null,
+  validador: null
+};
+
+// ── NAVIGATION ──
+function showStep(n) {
+  document.querySelectorAll('.step').forEach(s => s.classList.remove('active'));
+  document.getElementById('step-' + n)?.classList.add('active');
+
+  for (let i = 1; i <= 5; i++) {
+    const dot = document.getElementById('dot-' + i);
+    if (!dot) continue;
+    dot.classList.remove('active', 'done');
+    if (i < n) dot.classList.add('done');
+    if (i === n) dot.classList.add('active');
+  }
+  currentStep = n;
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function goBack(from) { showStep(from - 1); }
+
+function goNext(from) {
+  if (!validateStep(from)) return;
+  if (from === 4) buildSummary();
+  showStep(from + 1);
+}
+
+// ── VALIDATION ──
+function validateStep(step) {
+  if (step === 1) {
+    const alert = document.getElementById('alert-seguro');
+    if (!data.seguro) { alert.classList.remove('hidden'); return false; }
+    alert.classList.add('hidden');
+    return true;
+  }
+
+  if (step === 2) {
+    return checkRequired([
+      { id: 'nombre',    type: 'text' },
+      { id: 'apellido',  type: 'text' },
+      { id: 'dni',       type: 'dni'  },
+      { id: 'cuil',      type: 'cuil' },
+      { id: 'nacimiento',type: 'date' }
+    ]);
+  }
+
+  if (step === 3) {
+    return checkRequired([
+      { id: 'domicilio', type: 'text'   },
+      { id: 'localidad', type: 'text'   },
+      { id: 'provincia', type: 'select' },
+      { id: 'cp',        type: 'text'   },
+      { id: 'email',     type: 'email'  },
+      { id: 'tel1',      type: 'tel'    }
+    ]);
+  }
+
+  if (step === 4) {
+    const ok = checkRequired([
+      { id: 'tarjeta',    type: 'card' },
+      { id: 'vencimiento',type: 'exp'  }
+    ]);
+    const alV = document.getElementById('alert-validador');
+    if (data.validador === null) { alV.classList.remove('hidden'); return false; }
+    alV.classList.add('hidden');
+    return ok;
+  }
+
+  return true;
+}
+
+function checkRequired(fields) {
+  let allOk = true;
+  fields.forEach(f => {
+    const el = document.getElementById(f.id);
+    const err = document.getElementById('err-' + f.id);
+    const ok = isValid(el.value, f.type);
+    if (!ok) {
+      el.classList.add('invalid');
+      el.classList.remove('valid');
+      if (err) err.style.display = 'block';
+      allOk = false;
+    } else {
+      el.classList.remove('invalid');
+      el.classList.add('valid');
+      if (err) err.style.display = 'none';
+    }
+  });
+  return allOk;
+}
+
+function isValid(val, type) {
+  val = val.trim();
+  if (type === 'text')   return val.length > 0;
+  if (type === 'select') return val !== '';
+  if (type === 'date')   return val !== '';
+  if (type === 'email')  return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(val);
+  if (type === 'tel')    return /^[\d\s\-\+]{8,15}$/.test(val.replace(/\s/g,''));
+  if (type === 'dni')    return /^\d{7,8}$/.test(val);
+  if (type === 'cuil')   return /^\d{2}-\d{7,8}-\d$/.test(val);
+  if (type === 'card')   return val.replace(/\s/g,'').length >= 15;
+  if (type === 'exp')    return /^\d{2}\/\d{2}$/.test(val);
+  return false;
+}
+
+function liveValidate(el, type) {
+  const err = document.getElementById('err-' + el.id);
+  if (isValid(el.value, type)) {
+    el.classList.remove('invalid'); el.classList.add('valid');
+    if (err) err.style.display = 'none';
+  } else {
+    el.classList.remove('valid');
+  }
+}
+
+// ── SEGURO ──
+function selectSeguro(type) {
+  data.seguro = type;
+  document.querySelectorAll('.seguro-btn').forEach(b => b.classList.remove('selected'));
+  document.getElementById('seg-' + type).classList.add('selected');
+  document.getElementById('alert-seguro').classList.add('hidden');
+}
+
+// ── VALIDADOR ──
+function selectValidador(val) {
+  data.validador = val;
+  document.getElementById('val-si').classList.toggle('selected', val === true);
+  document.getElementById('val-no').classList.toggle('selected', val === false);
+  document.getElementById('alert-validador').classList.add('hidden');
+}
+
+// ── FORMATTERS ──
+function formatCard(el) {
+  let v = el.value.replace(/\D/g,'').substring(0,16);
+  el.value = v.replace(/(.{4})/g,'$1 ').trim();
+  const preview = document.getElementById('card-preview');
+  const display = v.padEnd(16,'•');
+  preview.textContent = display.replace(/(.{4})/g,'$1 ').trim();
+  liveValidate(el,'card');
+  updateCardHolder();
+}
+
+function formatExp(el) {
+  let v = el.value.replace(/\D/g,'').substring(0,4);
+  if (v.length >= 3) v = v.substring(0,2) + '/' + v.substring(2);
+  el.value = v;
+  document.getElementById('card-exp-preview').textContent = v || 'MM/AA';
+  liveValidate(el,'exp');
+}
+
+function formatCUIL(el) {
+  // Guardamos posición del cursor
+  const cursor = el.selectionStart;
+  // Solo dígitos, máximo 11
+  let digits = el.value.replace(/\D/g,'').substring(0, 11);
+  // Armamos formato XX-XXXXXXXX-X
+  let formatted = digits;
+  if (digits.length > 2)  formatted = digits.substring(0,2) + '-' + digits.substring(2);
+  if (digits.length > 10) formatted = digits.substring(0,2) + '-' + digits.substring(2,10) + '-' + digits.substring(10,11);
+  el.value = formatted;
+  liveValidate(el,'cuil');
+}
+
+function updateCardHolder() {
+  const n = (document.getElementById('nombre')?.value || '').toUpperCase();
+  const a = (document.getElementById('apellido')?.value || '').toUpperCase();
+  document.getElementById('card-holder-preview').textContent = (n + ' ' + a).trim() || 'TITULAR';
+}
+
+// ── SUMMARY ──
+function buildSummary() {
+  const get = id => document.getElementById(id)?.value || '-';
+  const rows = [
+    { label: 'Seguro vendido',   value: data.seguro },
+    { label: 'Nombre completo',  value: get('nombre') + ' ' + get('apellido') },
+    { label: 'DNI',              value: get('dni') },
+    { label: 'CUIL',             value: get('cuil') },
+    { label: 'Nacimiento',       value: get('nacimiento') },
+    { label: 'Domicilio',        value: get('domicilio') + ', ' + get('localidad') },
+    { label: 'Provincia / CP',   value: get('provincia') + ' · ' + get('cp') },
+    { label: 'Email',            value: get('email') },
+    { label: 'Teléfono 1',       value: get('tel1') },
+    { label: 'Tarjeta',          value: '•••• •••• •••• ' + get('tarjeta').replace(/\s/g,'').slice(-4) },
+    { label: 'Vencimiento',      value: get('vencimiento') },
+    { label: 'Validador',        value: data.validador ? '✅ Chequeado' : '❌ No chequeado' },
+  ];
+
+  const html = rows.map(r => `
+    <div class="summary-row">
+      <span class="s-label">${r.label}</span>
+      <span class="s-value">${r.value}</span>
+    </div>`).join('');
+
+  document.getElementById('summary-content').innerHTML = html;
+}
+
+// ── SUBMIT ──
+function submitForm() {
+  // Acá iría el fetch() a tu API
+  showStep('done');
+  document.querySelectorAll('.step-dot').forEach(d => d.classList.add('done'));
+}
+
+function resetForm() {
+  document.querySelectorAll('input').forEach(i => { i.value = ''; i.classList.remove('valid','invalid'); });
+  document.querySelectorAll('select').forEach(s => s.value = '');
+  data = { seguro: null, validador: null };
+  document.querySelectorAll('.seguro-btn').forEach(b => b.classList.remove('selected'));
+  document.querySelectorAll('.val-btn').forEach(b => b.classList.remove('selected'));
+  document.getElementById('card-preview').textContent = '•••• •••• •••• ••••';
+  document.getElementById('card-exp-preview').textContent = 'MM/AA';
+  document.getElementById('card-holder-preview').textContent = 'TITULAR';
+  showStep(1);
+}
+</script>
+</body>
+</html>
